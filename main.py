@@ -46,6 +46,23 @@ def main() -> None:
     if any(ord(ch) < 32 or ord(ch) == 127 for ch in text):
         print("gate failure: entry contains control characters", file=sys.stderr)
         sys.exit(1)
+    # One-sentence gate: exactly one sentence-ending mark, at the end,
+    # with real words before it and no doubled spaces inside.
+    terminators = [ch for ch in text if ch in ".!?"]
+    if len(terminators) != 1 or text[-1] not in ".!?":
+        print(
+            "gate failure: entry must be exactly one sentence "
+            "ending in ., !, or ?",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    if len(text[:-1].split()) < 3 or "  " in text:
+        print(
+            "gate failure: entry needs at least three words "
+            "and single spaces",
+            file=sys.stderr,
+        )
+        sys.exit(1)
     text.encode("utf-8")
 
     out_dir = os.environ.get("OUTPUT_DIR", "/output")
